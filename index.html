@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Crea webs profesionales con Claude Code</title>
+<meta name="description" content="Guía paso a paso para crear webs profesionales con Claude Code, desde instalar los programas hasta publicar la web.">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist";src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --ink:#111317;
+  --ink-2:#454c57;
+  --ink-3:#6a727e;
+  --line:#e3e7ec;
+  --surface:#f4f6f9;
+  --bg:#fff;
+  --r:14px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-drawer:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Geist",system-ui,sans-serif;font-size:16px;line-height:1.6;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+code,pre,.mono{font-family:"Geist Mono",ui-monospace,Consolas,monospace}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+
+/* Cabecera */
+.top{display:flex;align-items:center;gap:10px;padding:22px 0}
+.top img{width:28px;height:28px}
+.top span{font-weight:600;font-size:16px;letter-spacing:-.01em}
+
+/* Portada */
+.hero{padding:44px 0 40px}
+.hero h1{text-wrap:balance;font-size:clamp(34px,5.1vw,60px);line-height:1.04;letter-spacing:-.04em;font-weight:650}
+.hero p{max-width:62ch;margin-top:16px;font-size:19px;color:var(--ink-2);letter-spacing:-.01em}
+.meter{margin-top:36px;padding:20px 22px;border:1px solid var(--line);border-radius:var(--r);display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center}
+.meter-count{font-size:15px;color:var(--ink-3);white-space:nowrap}
+.meter-count strong{display:block;font-size:26px;line-height:1.1;color:var(--ink);font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.segs{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.seg{height:30px;border-radius:7px;background:color-mix(in srgb,var(--c) 14%,#fff);position:relative;overflow:hidden;transition:transform .16s var(--ease-out)}
+.seg::after{content:"";position:absolute;inset:0;background:var(--c);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--ease-out)}
+.seg.done::after{transform:scaleY(1)}
+.seg span{position:relative;z-index:1;font-size:12px;font-weight:600;color:var(--c);display:grid;place-items:center;height:100%;transition:color .3s ease}
+.seg.done span{color:#fff}
+.seg:hover{transform:translateY(-2px)}
+.seg:active{transform:scale(.94)}
+.go{padding:13px 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;white-space:nowrap;transition:transform .16s var(--ease-out),background .2s ease}
+.go:hover{background:#2a2f37}
+.go:active{transform:scale(.97)}
+
+/* Tarjetas */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;padding:12px 0 20px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;transition:transform .3s var(--ease-out),box-shadow .3s var(--ease-out),border-color .3s ease}
+@media (hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(17,19,23,.28);border-color:color-mix(in srgb,var(--c) 30%,var(--line))}.card:hover .art-in{transform:scale(1.035)}}
+.card:active{transform:translateY(-1px) scale(.99)}
+.art{position:relative;aspect-ratio:16/9;background:var(--c);overflow:hidden;isolation:isolate}
+.art-in{position:absolute;inset:0;transition:transform .5s var(--ease-out)}
+.info{padding:20px 22px 22px;display:grid;gap:4px}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink-3)}
+.meta b{color:var(--c);font-weight:600}
+.info .h{display:block;font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:650;margin-top:2px}
+.info p{color:var(--ink-2);font-size:15.5px}
+.state{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-3);font-weight:500}
+.dot{width:20px;height:20px;border-radius:50%;border:1.5px solid #c3c9d1;display:grid;place-items:center;transition:background .25s ease,border-color .25s ease}
+.dot svg{width:12px;height:12px}
+.dot path{stroke:#fff;stroke-width:2.6;fill:none;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s var(--ease-out) .05s}
+.card.done .dot{background:var(--c);border-color:var(--c)}
+.card.done .dot path{stroke-dashoffset:0}
+.card.done .state{color:var(--c)}
+.card.next{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+
+.wide{grid-column:1/-1}
+.wide .art{aspect-ratio:auto;height:180px}
+
+/* Dibujos de las tarjetas */
+.win{position:absolute;background:#fff;border-radius:10px;box-shadow:0 20px 40px -14px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.08);overflow:hidden;font-size:12px;color:var(--ink)}
+.bar{height:26px;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid #eef0f3;font-size:11px;color:var(--ink-3)}
+.bar i{width:8px;height:8px;border-radius:50%;background:#e2e5e9}
+.bar em{font-style:normal;margin-left:6px}
+.tl{font-family:"Geist Mono",monospace;font-size:11.5px;padding:3px 12px;white-space:nowrap}
+.tl .p{color:#6a727e}
+.tl .ok{color:var(--c);font-weight:600}
+.tile{position:absolute;width:54px;height:54px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 12px 26px -10px rgba(0,0,0,.35)}
+.tile svg{width:28px;height:28px}
+.acc{position:absolute;left:50%;width:58%;background:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 18px 36px -14px rgba(0,0,0,.35)}
+.acc svg{width:26px;height:26px;flex:none}
+.acc b{display:block;font-size:13px}
+.acc small{font-size:11px;color:var(--ink-3)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-top:1px solid #f0f2f5;font-size:12px}
+.row:first-of-type{border-top:0}
+.tog{width:28px;height:16px;border-radius:8px;background:var(--c);position:relative}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.fs{font-family:"Geist Mono",monospace;font-size:11.5px;padding:3px 12px}
+.fs.hl{background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);font-weight:600}
+.sk{background:#eceff3;border-radius:4px}
+.gauge{display:grid;place-items:center;gap:6px;font-size:10.5px;color:var(--ink-3)}
+.gauge div{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:650;color:#0c8a43;background:radial-gradient(closest-side,#fff 76%,transparent 78% 100%),conic-gradient(#12a150 var(--v),#e7f6ed 0)}
+.bubble{position:absolute;background:#fff;border-radius:12px 12px 12px 4px;padding:9px 12px;font-size:12px;box-shadow:0 14px 30px -12px rgba(0,0,0,.35);max-width:190px}
+
+/* Ventana de fase */
+dialog{flex-direction:column;border:0;padding:0;margin:auto;width:min(760px,calc(100% - 32px));max-height:min(88vh,900px);border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.45);overflow:hidden;opacity:0;transform:translateY(14px) scale(.98);transition:opacity .22s ease,transform .32s var(--ease-out),overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]{opacity:1;transform:none;display:flex}
+@starting-style{dialog[open]{opacity:0;transform:translateY(14px) scale(.98)}}
+dialog::backdrop{background:rgba(14,17,22,.5);opacity:0;transition:opacity .25s ease,overlay .32s allow-discrete,display .32s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+.dh{position:relative;padding:26px 28px 22px;background:color-mix(in srgb,var(--c) 9%,#fff);border-bottom:1px solid color-mix(in srgb,var(--c) 18%,var(--line))}
+.dh::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--c)}
+.dh .meta{padding-right:48px}
+.dh h2{font-size:30px;line-height:1.15;letter-spacing:-.03em;font-weight:650;margin-top:6px}
+.dh p{color:var(--ink-2);margin-top:6px;max-width:56ch}
+.x{position:absolute;right:18px;top:20px;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2);transition:background .15s ease,transform .14s var(--ease-out)}
+.x:hover{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.x:active{transform:scale(.92)}
+.db{outline:none;padding:8px 28px 24px;overflow-y:auto;overscroll-behavior:contain;flex:1}
+.df{padding:16px 28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff}
+.df span{font-size:14px;color:var(--ink-3)}
+.done-btn{padding:12px 20px;border-radius:10px;background:var(--c);color:#fff;font-weight:600;font-size:15px;transition:transform .16s var(--ease-out),filter .2s ease}
+.done-btn:hover{filter:brightness(1.08)}
+.done-btn:active{transform:scale(.97)}
+.done-btn.undo{background:var(--surface);color:var(--ink-2)}
+
+.group{font-size:13px;font-weight:600;color:var(--c);margin:22px 0 4px}
+.step{display:grid;grid-template-columns:24px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.group+.step,.db>.step:first-child{border-top:0}
+.box{width:22px;height:22px;margin-top:1px;border:1.5px solid #bcc3cc;border-radius:6px;display:grid;place-items:center;transition:background .18s ease,border-color .18s ease,transform .14s var(--ease-out)}
+.box:hover{border-color:var(--c)}
+.box:active{transform:scale(.86)}
+.box svg{width:14px;height:14px}
+.box path{stroke:#fff;stroke-width:2.6;fill:none;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .28s var(--ease-out)}
+.step.checked .box{background:var(--c);border-color:var(--c)}
+.step.checked .box path{stroke-dashoffset:0}
+.st{min-width:0}
+.st>p{font-weight:600;letter-spacing:-.01em}
+.step.checked .st>p{color:var(--ink-3)}
+.st small{display:block;color:var(--ink-3);font-size:15px;margin-top:1px}
+.code{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.code-top{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-3);font-weight:500}
+.copy{padding:5px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:12.5px;font-weight:500;transition:border-color .15s ease,color .15s ease,transform .14s var(--ease-out)}
+.copy:hover{border-color:var(--ink-3)}
+.copy:active{transform:scale(.95)}
+.copy.ok{color:var(--c);border-color:var(--c)}
+pre{padding:12px 14px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.prompt pre{font-family:"Geist",system-ui,sans-serif;font-size:14.5px}
+.note{margin-top:18px;padding:13px 16px;border-radius:10px;background:color-mix(in srgb,var(--c) 9%,#fff);font-size:15px}
+.note code{font-size:13.5px}
+.plain{margin:6px 0 0 20px;color:var(--ink-2)}
+.plain li{padding:4px 0}
+.plain li::marker{color:var(--c);font-weight:600}
+
+.lk{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:13px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.group+.lk{border-top:0}
+.lk b{font-weight:600;letter-spacing:-.01em;transition:color .15s ease}
+.lk small{grid-column:1;color:var(--ink-3);font-size:15px}
+.lk span{grid-row:1/3;grid-column:2;font-size:13px;color:var(--ink-3);font-family:"Geist Mono",monospace;transition:color .15s ease}
+.lk:hover b,.lk:hover span{color:var(--c)}
+.thumb{position:absolute;width:27%;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 14px 28px -12px rgba(0,0,0,.4)}
+.thumb .bar{height:18px;font-size:9px;padding:0 7px;gap:4px}
+.thumb .bar i{width:5px;height:5px}
+.thumb .in{padding:7px;display:grid;gap:4px}
+.how{margin:6px 0 4px 42px;padding:0;color:var(--ink-2);font-size:15.5px;counter-reset:h;list-style:none}
+.how li{position:relative;padding:5px 0 5px 4px}
+.how li::before{counter-increment:h;content:counter(h);position:absolute;left:-30px;top:7px;width:21px;height:21px;border-radius:50%;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c);font-size:12px;font-weight:700;display:grid;place-items:center}
+.how b,.st small b,.note b{color:var(--ink);font-weight:600}
+.shot{margin:14px 0 8px 38px;container-type:inline-size}
+.shot-in{font-size:clamp(8.5px,2.15cqw,12.5px);line-height:1.45;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 14px 34px -22px rgba(17,19,23,.45)}
+.shot figcaption{font-size:14px;color:var(--ink-3);margin-top:8px}
+.sb{height:2.5em;display:flex;align-items:center;gap:.5em;padding:0 .9em;background:#f3f4f6;border-bottom:1px solid #e5e7eb}
+.sb i{width:.75em;height:.75em;border-radius:50%;background:#d3d7dc;flex:none}
+.sb .url{margin-left:.8em;flex:1;max-width:65%;background:#fff;border:1px solid #e1e4e8;border-radius:.5em;padding:.15em .8em;color:#6a727e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb .ttl{margin-left:.8em;color:#6a727e}
+.term{font-family:"Geist Mono",monospace;padding:1em 1.3em 1.2em;background:#fbfbfc;color:#1f2937;display:grid;gap:.15em}
+.term .ok{color:#15803d}
+.term .dim{color:#8a919c}
+.tsel{position:relative;justify-self:start;padding:0 .3em;color:#1d4ed8;font-weight:600}
+.cft{display:flex;align-items:center;gap:.6em;padding:.75em 1em;border-bottom:1px solid #eceef1}
+.cft svg{width:1.9em;height:1.9em;flex:none}
+.cft b{font-size:1.1em}
+.crumb{color:#6a727e}
+.cfs{margin-left:auto;border:1px solid #e1e4e8;border-radius:.5em;padding:.25em 3em .25em .8em;color:#8a919c}
+.cfb{display:grid;grid-template-columns:12.5em 1fr;min-height:15em}
+.cfside{border-right:1px solid #eceef1;padding:.8em .6em;background:#fafbfc;display:grid;align-content:start;gap:.15em}
+.si{position:relative;padding:.4em .7em;border-radius:.45em;color:#454c57}
+.si.on{background:#fff0e5;color:#c2410c;font-weight:600}
+.cfm{padding:1em 1.6em 1.3em 1.3em;min-width:0}
+.cfh{font-size:1.4em;font-weight:650;letter-spacing:-.02em;margin-bottom:.4em}
+.ptxt{color:#6a727e;margin-bottom:.8em}
+.r{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.7em .9em;border:1px solid #eceef1;border-radius:.6em;margin-top:.55em;background:#fff}
+.r b{display:block;font-weight:600}
+.r small{display:block;color:#6a727e;font-size:.92em}
+.inp{flex:1;border:1px solid #d4d8de;border-radius:.45em;padding:.4em .7em;color:#454c57;background:#fff;min-width:0;white-space:nowrap;overflow:hidden}
+.sw{flex:none;width:2.5em;height:1.4em;border-radius:1em;background:#d4d8de;position:relative}
+.sw::after{content:"";position:absolute;left:.2em;top:.2em;width:1em;height:1em;border-radius:50%;background:#fff}
+.sw.on{background:#16a34a}.sw.on::after{left:auto;right:.2em}
+.btn{position:relative;flex:none;padding:.45em 1em;border-radius:.45em;background:#2563eb;color:#fff;font-weight:600;white-space:nowrap}
+.btn.l{background:#fff;color:#1f2937;border:1px solid #d4d8de}
+.tg{outline:.2em solid #E5484D;outline-offset:.2em}
+.mk{position:absolute;right:-.85em;top:-.85em;width:1.75em;height:1.75em;border-radius:50%;background:#E5484D;color:#fff;font-size:1em;font-weight:700;line-height:1;display:grid;place-items:center;box-shadow:0 0 0 .25em #fff;z-index:2;font-family:"Geist",sans-serif}
+.startm{padding:1.2em;background:#f3f5f8;display:grid;gap:.8em}
+.srch{position:relative;background:#fff;border:1px solid #d4d8de;border-radius:2em;padding:.6em 1.2em;color:#1f2937}
+.res{display:flex;align-items:center;gap:.9em;background:#fff;border-radius:.7em;padding:.9em}
+.res b{display:block}.res small{color:#6a727e}
+.res .btn{margin-left:auto}
+.app{width:2.6em;height:2.6em;border-radius:.5em;background:#1e3a8a;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9em;flex:none}
+.exp{padding:1em}
+.addr{position:relative;border:1px solid #d4d8de;border-radius:.45em;padding:.45em .8em;color:#1f2937}
+.files{display:grid;gap:.3em;margin-top:.9em}
+.file{padding:.35em .6em 0 1.8em;position:relative;color:#454c57}
+.file::before{content:"";position:absolute;left:.2em;top:.55em;width:1.1em;height:.85em;border-radius:.15em;background:#f5c542}
+.gq{padding:1em 1.2em .3em}
+.gq .inp{border-radius:2em;padding:.5em 1.1em}
+.gr{padding:.6em 1.2em 1.4em;display:grid;gap:.35em}
+.gu{color:#4d5156}
+.gt,.gd,.gx{position:relative;justify-self:start;padding-right:1.3em}
+.gt{color:#1a0dab;font-size:1.35em;line-height:1.3}
+.gd{color:#4d5156;max-width:40em}
+.gx{display:flex;gap:1em;flex-wrap:wrap;color:#4d5156}
+.gs{color:#b06000}
+.notas{display:grid;grid-template-columns:repeat(4,1fr);gap:.8em;padding:1.4em 1.2em 1.5em;text-align:center}
+.notas div{display:grid;justify-items:center;gap:.25em}
+.notas b{font-weight:600;line-height:1.2}
+.notas small{color:#6a727e;line-height:1.3}
+.nn{width:3.6em;height:3.6em;border-radius:50%;display:grid;place-items:center;font-size:1.25em;font-weight:650;color:#0c8a43;border:.3em solid #12a150;margin-bottom:.3em}
+.cd{display:grid;grid-template-columns:11em 1fr;min-height:17em}
+.cdside{border-right:1px solid #eceef1;background:#fafaf8;padding:.8em .7em;display:grid;gap:.5em;align-content:start}
+.cdt{position:relative;display:flex;gap:.2em;background:#efefec;border-radius:.5em;padding:.2em;justify-self:start}
+.cdt>span{padding:.25em .55em;border-radius:.35em;color:#6a727e}
+.cdt>.on{position:relative;background:#fff;color:#1f2937;font-weight:600}
+.cdl{margin-top:.6em;color:#8a919c;font-size:.9em}
+.cdi{padding:.35em .55em;border-radius:.4em;background:#fff;border:1px solid #eceef1;color:#454c57;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdm{padding:1.1em 1.2em;display:grid;align-content:end;gap:.9em;min-width:0}
+.cdhi{font-size:1.4em;font-weight:600;letter-spacing:-.02em;color:#1f2937;align-self:center}
+.cdbox{border:1px solid #d4d8de;border-radius:.8em;padding:.7em .8em;display:grid;gap:.7em;background:#fff}
+.cdin{color:#8a919c}
+.cdrow{display:flex;gap:.5em;flex-wrap:wrap}
+.chip{position:relative;border:1px solid #e1e4e8;border-radius:.45em;padding:.2em .6em;color:#454c57;background:#fafbfc}
+.cdask{border:1px solid #e1e4e8;border-radius:.7em;padding:.9em;display:grid;gap:.7em;background:#fafbfc}
+.cdbtns{display:flex;gap:.6em}
+.pg{padding:1.2em 1.4em 1.4em;display:grid;gap:.6em}
+.pg>b{font-size:1.15em}
+.grade{justify-self:start;width:2.4em;height:2.4em;border-radius:.3em;background:#16a34a;color:#fff;display:grid;place-items:center;font-size:1.8em;font-weight:700}
+.perm{position:relative;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:.5em}
+.perm span{border:1px solid #d4d8de;border-radius:.45em;padding:.35em .6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:1.2em;border-bottom:1px solid #eceef1;margin-bottom:.4em}
+.tabs span{position:relative;padding:.4em 0;color:#6a727e}
+.tabs .on{color:#1f2937;font-weight:600;box-shadow:inset 0 -.15em 0 #E8590C}
+.two{display:grid;gap:.2em}
+.dic{display:grid;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
+.dic:first-child{border-top:0}
+.dic b{font-weight:600}
+.dic span{color:var(--ink-2);font-size:15px}
+.dcard{position:absolute;width:38%;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 16px 32px -14px rgba(0,0,0,.4);display:grid;gap:2px}
+.dcard b{font-size:16px;letter-spacing:-.01em}
+.dcard span{font-size:12.5px;color:var(--ink-3)}
+/* Final */
+.finish{margin:28px 0 0;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.finish[hidden]{display:none}
+.finish .rainbow{display:grid;grid-template-columns:repeat(11,1fr);height:14px}
+.finish div.txt{padding:28px}
+.finish h2{font-size:30px;letter-spacing:-.03em;line-height:1.15}
+.finish p{color:var(--ink-2);margin-top:6px}
+.finish.on{animation:aparece .6s var(--ease-out) both}
+@keyframes aparece{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{padding:44px 0 56px;color:var(--ink-3);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer button{color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+footer button:hover{color:var(--ink)}
+.toast{position:fixed;inset:auto;margin:0;border:0;left:50%;bottom:24px;z-index:10;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:11px 18px;font-weight:500;font-size:15px;transition:opacity .2s ease,transform .35s var(--ease-out);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Entrada de las tarjetas */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .6s var(--ease-out)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .meter{grid-template-columns:1fr;gap:16px}
+  .go{justify-self:start}
+}
+@media (max-width:720px){
+  .wrap{padding:0 18px}
+  .hero{padding:24px 0 28px}
+  .hero p{font-size:17px}
+  .grid{grid-template-columns:1fr;gap:16px}
+  .segs{gap:4px}
+  .seg{height:26px}
+  dialog{width:100%;max-width:none;max-height:92vh;margin:auto 0 0;border-radius:20px 20px 0 0;transform:translateY(40px);transition:opacity .2s ease,transform .45s var(--ease-drawer),overlay .45s allow-discrete,display .45s allow-discrete}
+  dialog[open]{transform:none}
+  @starting-style{dialog[open]{transform:translateY(40px)}}
+  .dh,.db,.df{padding-left:18px;padding-right:18px}
+  .dh h2{font-size:25px}
+  .how{margin-left:34px}
+  .shot{margin-left:0}
+  .cd{grid-template-columns:8.5em 1fr}
+  .df{flex-direction:column;align-items:stretch;text-align:center}
+  .wide .art{height:140px}
+  .art-in{width:166%;height:166%;transform:scale(.6);transform-origin:0 0}
+  .wide .art-in{width:170%;height:170%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;transition-delay:0s!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status" popover="manual"></div>
+
+<div class="wrap">
+  <header class="top">
+    <img src="logo.webp" alt="" width="28" height="28">
+    <span>DigitalBiel</span>
+  </header>
+
+  <section class="hero">
+    <h1>Crea webs profesionales con Claude Code</h1>
+    <p>Del ordenador vacío a tu web publicada, en 11 fases. Pulsa una tarjeta, sigue los pasos en orden y marca cada uno. Si no entiendes una palabra, está en el diccionario del final.</p>
+    <div class="meter">
+      <div class="meter-count" aria-live="polite"><strong id="count">0 de 11</strong><span id="meter-msg">fases hechas</span></div>
+      <div class="segs" id="segs"></div>
+      <button class="go" id="start" type="button">Empezar por la fase 1</button>
+    </div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+
+<script>
+(function(){
+"use strict";
+const ICON = {claude: "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z",
+github: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
+cloudflare: "M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727",
+git: "M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z",
+nodedotjs: "M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L2.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.57,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.273-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z M19.099,13.993 c0-1.9-1.284-2.406-3.987-2.763c-2.731-0.361-3.009-0.548-3.009-1.187c0-0.528,0.235-1.233,2.258-1.233 c1.807,0,2.473,0.389,2.747,1.607c0.024,0.115,0.129,0.199,0.247,0.199h1.141c0.071,0,0.138-0.031,0.186-0.081 c0.048-0.054,0.074-0.123,0.067-0.196c-0.177-2.098-1.571-3.076-4.388-3.076c-2.508,0-4.004,1.058-4.004,2.833 c0,1.925,1.488,2.457,3.895,2.695c2.88,0.282,3.103,0.703,3.103,1.269c0,0.983-0.789,1.402-2.642,1.402 c-2.327,0-2.839-0.584-3.011-1.742c-0.02-0.124-0.126-0.215-0.253-0.215h-1.137c-0.141,0-0.254,0.112-0.254,0.253 c0,1.482,0.806,3.248,4.655,3.248C17.501,17.007,19.099,15.91,19.099,13.993z",
+visualstudiocode: "M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z",
+google: "M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z",
+pagespeedinsights: "M22.363 1.636H1.635C.732 1.636 0 2.37.001 3.273L0 20.727v.003c0 .903.733 1.634 1.635 1.634h20.73c.904 0 1.635-.734 1.635-1.637V3.273c.016-.89-.76-1.64-1.637-1.637zM3.979 2.886c.492-.507 1.279.28.77.772-.491.508-1.278-.279-.77-.771zM1.8 2.89c.507-.509 1.28.265.772.771-.493.502-1.274-.28-.772-.771zm21.7 17.838c.012.611-.524 1.148-1.137 1.136H1.635A1.137 1.137 0 0 1 .5 20.727L.501 4.91H23.5v15.819zM11 16.159l5.946-4.577c.235-.2.576.129.389.372l-.002-.002-3.936 6.35a1.638 1.638 0 0 1-2.448.405c-.785-.668-.811-1.835.05-2.548zm4.763-.75c.09-.168 2.002-3.181 2.06-3.35 2.056 1.813 3.029 4.382 2.898 7.026h-3.819c.073-1.39-.29-2.678-1.139-3.676zm-8.679 3.682H3.278c-.357-7.022 7.148-11.735 13.39-7.92l-3.461 2.618c-3.3-.762-6.364 1.71-6.123 5.302z"};
+const BRAND = {claude:"#D97757",github:"#181717",cloudflare:"#F38020",git:"#F05032",nodedotjs:"#5FA04E",visualstudiocode:"#007ACC",google:"#4285F4",pagespeedinsights:"#4285F4"};
+const ico = (n, col) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="${col || BRAND[n]}" d="${ICON[n]}"/></svg>`;
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+// Bloques de contenido
+const S = (title, small, extra) => ({t:"step", title, small, extra: extra || ""});
+const code = (txt, label) => `<div class="code"><div class="code-top"><span>${label || "Orden"}</span><button class="copy" type="button">Copiar</button></div><pre><code>${esc(txt)}</code></pre></div>`;
+const prompt = txt => `<div class="code prompt"><div class="code-top"><span>Prompt para Claude</span><button class="copy" type="button">Copiar</button></div><pre>${esc(txt)}</pre></div>`;
+const note = txt => ({t:"html", html:`<div class="note">${txt}</div>`});
+const group = txt => ({t:"html", html:`<p class="group">${txt}</p>`});
+const link = (name, url, desc) => ({t:"html", html:`<a class="lk" href="https://${url}" target="_blank" rel="noopener noreferrer"><b>${name}</b><small>${desc}</small><span>${url}</span></a>`});
+const list = items => ({t:"html", html:`<ol class="plain">${items.map(i=>`<li>${i}</li>`).join("")}</ol>`});
+
+// Dibujos
+const win = (style, title, inner) => `<div class="win" style="${style}"><div class="bar"><i></i><i></i><i></i><em>${title}</em></div>${inner}</div>`;
+const ART = {
+cuentas: `
+  <div class="acc" style="top:14%;transform:translateX(-58%) rotate(-3deg)">${ico("claude")}<div><b>Claude</b><small>Plan Pro activo</small></div></div>
+  <div class="acc" style="top:38%;transform:translateX(-46%) rotate(1.5deg)">${ico("github")}<div><b>GitHub</b><small>Cuenta creada</small></div></div>
+  <div class="acc" style="top:62%;transform:translateX(-54%) rotate(-1deg)">${ico("cloudflare")}<div><b>Cloudflare</b><small>Cuenta creada</small></div></div>`,
+programas: win("left:8%;top:15%;width:64%","Claude",`
+  <div style="display:grid;grid-template-columns:30% 1fr;min-height:120px">
+  <div style="border-right:1px solid #eceef1;padding:10px 8px;display:grid;gap:6px;align-content:start;font-size:10.5px;color:#6a727e"><span>Chat</span><span>Cowork</span><b style="color:var(--c)">Code</b></div>
+  <div style="padding:10px;display:grid;gap:7px;align-content:end">
+  <div class="sk" style="height:7px;width:80%"></div><div class="sk" style="height:7px;width:60%"></div>
+  <div style="border:1px solid #e1e4e8;border-radius:7px;padding:7px 8px;font-size:10px;color:#6a727e">Instala Git y Node.js</div></div></div>`) +
+  `<div class="tile" style="right:11%;top:16%;transform:rotate(6deg)">${ico("claude")}</div>
+   <div class="bubble" style="right:6%;bottom:12%;border-radius:12px 12px 4px 12px">Instalado. Todo listo.</div>`,
+skills: win("left:50%;top:13%;width:64%;transform:translateX(-50%)","Skills instaladas",`
+  <div class="row"><span>Impeccable</span><span class="tog"></span></div>
+  <div class="row"><span>Taste</span><span class="tog"></span></div>
+  <div class="row"><span>Better Typography</span><span class="tog"></span></div>
+  <div class="row"><span>Emil Kowalski</span><span class="tog"></span></div>
+  <div class="row"><span>GSAP</span><span class="tog"></span></div>`),
+proyecto: win("left:9%;top:15%;width:46%","panaderia-lopez",`
+  <div style="padding:8px 0">
+  <div class="fs">fotos/</div>
+  <div class="fs">&nbsp;&nbsp;logo.png</div>
+  <div class="fs">&nbsp;&nbsp;local.jpg</div>
+  <div class="fs hl">CLAUDE.md</div>
+  <div class="fs">index.html</div></div>`) +
+  win("right:7%;top:30%;width:42%","CLAUDE.md",`<div style="padding:10px 12px;display:grid;gap:7px">
+  <div class="sk" style="height:7px;width:70%"></div><div class="sk" style="height:7px;width:92%"></div>
+  <div class="sk" style="height:7px;width:84%"></div><div class="sk" style="height:7px;width:60%"></div>
+  <div class="sk" style="height:7px;width:88%"></div></div>`),
+referencias: [0,1,2].map(i => win(`left:${6+i*31}%;top:${i===1?16:24}%;width:27%;${i===1?"outline:3px solid #fff;outline-offset:3px;":"opacity:.85;"}`, "", `
+  <div style="padding:8px;display:grid;gap:5px">
+  <div class="sk" style="height:${i===1?40:34}px;${i===1?"background:color-mix(in srgb,var(--c) 25%,#fff)":""}"></div>
+  <div class="sk" style="height:6px;width:80%"></div><div class="sk" style="height:6px;width:55%"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><div class="sk" style="height:22px"></div><div class="sk" style="height:22px"></div></div>
+  </div>`)).join("") + `<div class="bubble" style="left:50%;bottom:9%;transform:translateX(-50%)">Me quedo con esta</div>`,
+construir: win("left:7%;top:13%;width:66%","localhost:3000",`
+  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:10px;padding:12px">
+  <div style="display:grid;gap:6px;align-content:center"><b style="font-size:15px;letter-spacing:-.02em;line-height:1.1">Panadería López</b>
+  <div class="sk" style="height:6px;width:90%"></div><div class="sk" style="height:6px;width:70%"></div>
+  <div style="margin-top:4px;width:70px;height:20px;border-radius:5px;background:var(--c)"></div></div>
+  <div class="sk" style="height:86px;background:color-mix(in srgb,var(--c) 22%,#fff)"></div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 12px"><div class="sk" style="height:30px"></div><div class="sk" style="height:30px"></div><div class="sk" style="height:30px"></div></div>`) +
+  `<div class="bubble" style="right:6%;top:22%">El titular más grande en móvil</div>
+   <div class="bubble" style="right:9%;top:52%;border-radius:12px 12px 4px 12px">Hecho. Te lo enseño a 390 px.</div>`,
+repaso: win("left:50%;top:13%;width:62%;transform:translateX(-50%)","/impeccable audit",`
+  <div class="row"><span>Letra repetida en toda la web</span><span style="color:var(--c);font-weight:600">Arreglado</span></div>
+  <div class="row"><span>Contraste del botón</span><span style="color:var(--c);font-weight:600">Arreglado</span></div>
+  <div class="row"><span>Tarjetas iguales en fila</span><span style="color:var(--c);font-weight:600">Arreglado</span></div>
+  <div class="row"><span>Texto cortado en 360 px</span><span style="color:var(--c);font-weight:600">Arreglado</span></div>`),
+seo: win("left:50%;top:15%;width:70%;transform:translateX(-50%)","pagespeed.web.dev",`
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:18px 10px 16px">
+  <div class="gauge"><div style="--v:98%">98</div>Rendimiento</div>
+  <div class="gauge"><div style="--v:100%">100</div>Accesibilidad</div>
+  <div class="gauge"><div style="--v:100%">100</div>Prácticas</div>
+  <div class="gauge"><div style="--v:100%">100</div>SEO</div></div>`) +
+  `<div class="tile" style="left:9%;bottom:12%;transform:rotate(-6deg)">${ico("google")}</div>`,
+seguridad: win("left:8%;top:16%;width:34%","securityheaders.com",`
+  <div style="display:grid;place-items:center;padding:16px 0 18px"><div style="width:74px;height:74px;border-radius:12px;background:#12a150;color:#fff;font-size:34px;font-weight:700;display:grid;place-items:center;letter-spacing:-.03em">A+</div></div>`) +
+  win("right:7%;top:24%;width:48%","_headers",`<div style="padding:6px 0">
+  <div class="tl">Content-Security-Policy</div><div class="tl">Strict-Transport-Security</div>
+  <div class="tl">X-Frame-Options</div><div class="tl">Referrer-Policy</div></div>`),
+cloudflare: win("left:7%;top:13%;width:56%","Cloudflare",`
+  <div class="row"><span>SSL completo estricto</span><span class="tog"></span></div>
+  <div class="row"><span>Siempre HTTPS</span><span class="tog"></span></div>
+  <div class="row"><span>Bot Fight Mode</span><span class="tog"></span></div>
+  <div class="row"><span>Bots de IA</span><span style="color:var(--c);font-weight:600">Permitidos</span></div>
+  <div class="row"><span>Crawler Hints</span><span class="tog"></span></div>`) +
+  `<div class="tile" style="right:16%;top:14%;transform:rotate(-5deg)">${ico("claude")}</div>
+   <div style="position:absolute;right:calc(16% + 26px);top:calc(14% + 60px);width:2px;height:16%;background:rgba(255,255,255,.75);border-radius:1px"></div>
+   <div class="tile" style="right:16%;top:46%;transform:rotate(4deg)">${ico("cloudflare")}</div>
+   <div class="bubble" style="right:6%;bottom:9%;border-radius:12px 12px 4px 12px">Publicada y protegida</div>`,
+publicar: win("left:6%;top:14%;width:58%","panaderialopez.com",`
+  <div style="padding:12px;display:grid;gap:7px"><div class="sk" style="height:70px;background:color-mix(in srgb,var(--c) 22%,#fff)"></div>
+  <div class="sk" style="height:6px;width:75%"></div><div class="sk" style="height:6px;width:50%"></div></div>`) +
+  `<div style="position:absolute;right:10%;top:10%;width:23%;aspect-ratio:9/18;background:#111;border-radius:18px;padding:5px;box-shadow:0 20px 40px -14px rgba(0,0,0,.45);transform:rotate(4deg)">
+    <div style="background:#fff;border-radius:14px;height:100%;padding:8px;display:grid;gap:5px;align-content:start">
+    <div class="sk" style="height:46%;background:color-mix(in srgb,var(--c) 22%,#fff)"></div><div class="sk" style="height:5px;width:80%"></div><div class="sk" style="height:5px;width:60%"></div>
+    <div style="margin-top:4px;height:14px;border-radius:4px;background:var(--c)"></div></div></div>
+   <div class="tile" style="left:10%;bottom:9%;transform:rotate(-4deg)">${ico("cloudflare")}</div>`,
+};
+
+// Pantallas de ejemplo: dónde pulsar
+const mk = n => `<span class="mk">${n}</span>`;
+const fig = (inner, cap) => ({t:"html", html:`<figure class="shot" aria-hidden="false"><div class="shot-in" aria-hidden="true">${inner}</div>${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`});
+const browser = (url, inner) => `<div class="sb"><i></i><i></i><i></i><span class="url">${url}</span></div>${inner}`;
+const term = (title, lines) => `<div class="sb"><i></i><i></i><i></i><span class="ttl">${title}</span></div><div class="term">${lines}</div>`;
+const tl = (txt, cls) => `<div class="${cls || ""}">${txt}</div>`;
+const cf = o => browser("dash.cloudflare.com", `<div class="cft">${ico("cloudflare")}<b>Cloudflare</b>${o.crumb ? `<span class="crumb">${o.crumb}</span>` : ""}<span class="cfs">Buscar</span></div>
+  <div class="cfb"><div class="cfside">${o.side.map((s,i) => `<div class="si${i===o.on ? " on tg" : ""}">${s}${i===o.on ? mk(1) : ""}</div>`).join("")}</div>
+  <div class="cfm"><div class="cfh">${o.title}</div>${o.body}</div></div>`);
+const row = (b, small, ctrl, n) => `<div class="r${n ? " tg" : ""}"><div><b>${b}</b>${small ? `<small>${small}</small>` : ""}</div>${ctrl || ""}${n ? mk(n) : ""}</div>`;
+const sw = on => `<span class="sw${on ? " on" : ""}"></span>`;
+const btn = (t, n, light) => `<span class="btn${light ? " l" : ""}${n ? " tg" : ""}">${t}${n ? mk(n) : ""}</span>`;
+const how = items => ({t:"html", html:`<ol class="how">${items.map(i => `<li>${i}</li>`).join("")}</ol>`});
+const ZONA = ["Overview","DNS","SSL/TLS","Security","Speed","Caching","Rules","AI Crawl Control"];
+
+const dic = (term, def) => `<div class="dic"><b>${term}</b><span>${def}</span></div>`;
+
+const app = (o) => `<div class="sb"><i></i><i></i><i></i><span class="ttl">Claude</span></div>
+  <div class="cd"><div class="cdside"><div class="cdt${o.tab ? " tg" : ""}"><span>Chat</span><span>Cowork</span><span class="on">Code${o.tab ? mk(1) : ""}</span></div>
+  <div class="cdl">Sesiones</div><div class="cdi">${o.folder || "Documentos"}</div></div>
+  <div class="cdm">${o.body || '<div class="cdhi">¿Qué hacemos hoy?</div>'}
+  <div class="cdbox"><div class="cdin">${o.text || "Escribe a Claude..."}</div>
+  <div class="cdrow"><span class="chip${o.local ? " tg" : ""}">Local${o.local ? mk(o.local) : ""}</span><span class="chip${o.open ? " tg" : ""}">${o.folder || "Open folder..."}${o.open ? mk(o.open) : ""}</span><span class="chip${o.mode ? " tg" : ""}">${o.modeTxt || "Manual"}${o.mode ? mk(o.mode) : ""}</span></div></div></div></div>`;
+const ask = (q, n) => `<div class="cdask"><b>${q}</b><div class="cdbtns"><span class="btn tg">Allow${mk(n || 1)}</span><span class="btn l">Deny</span></div></div>`;
+
+const PHASES = [
+{ id:"cuentas", c:"#1E56D9", title:"Cuentas", sub:"Claude, GitHub, Cloudflare y un dominio.", time:"15 min",
+  lead:"Te creas cuatro cuentas. Puedes entrar en casi todas con tu cuenta de Google, así no tienes que inventar contraseñas.",
+  items:[
+    S("Claude, con el plan Pro", "Es la inteligencia artificial que va a construir tus webs. Cuesta unos 20 € al mes."),
+    how(["Entra en <b>claude.ai</b>.","Pulsa <b>Continuar con Google</b> y elige tu cuenta.","Cuando estés dentro, pulsa tu nombre (abajo a la izquierda) y luego <b>Mejorar plan</b>.","Elige <b>Pro</b> y paga con tarjeta."]),
+    S("GitHub", "Es como una caja fuerte donde se guardan todas las versiones de tu web. Si un día algo se rompe, vuelves atrás. Gratis."),
+    how(["Entra en <b>github.com</b> y pulsa <b>Sign up</b> (arriba a la derecha).","Escribe tu correo, una contraseña y un nombre de usuario.","Te llega un código al correo. Cópialo en la página y listo."]),
+    S("Cloudflare", "Es el sitio donde vivirá tu web en internet, para que cualquiera la pueda abrir. También la protege. Gratis."),
+    how(["Entra en <b>dash.cloudflare.com/sign-up</b>.","Pulsa <b>Continue with Google</b> o escribe correo y contraseña.","Si te pide confirmar el correo, abre el correo que te llega y pulsa el enlace."]),
+    S("Un dominio", "Es la dirección de la web, lo que la gente escribe para entrar. Por ejemplo <b>panaderialopez.com</b>. Cuesta unos 10 € al año. Cómpralo en Cloudflare: así luego todo se configura solo."),
+    how(["En Cloudflare, mira el menú de la izquierda y pulsa <b>Domain Registration</b> y después <b>Register Domains</b>.","Escribe el nombre que quieres y pulsa buscar.","Si sale disponible, pulsa <b>Purchase</b> (comprar) y paga."]),
+    fig(cf({side:["Account home","Domain Registration","Workers & Pages","Analytics","Manage Account"], on:1, title:"Register Domains",
+      body:`<div class="r tg"><div class="inp">panaderialopez</div>${btn("Search")}${mk(2)}</div>${row("panaderialopez.com","Disponible", btn("Purchase",3))}`}),
+      "1. Domain Registration. 2. Escribe el nombre que quieres. 3. Purchase, si está libre."),
+    note("¿No encuentras un botón en Cloudflare? Arriba hay un buscador. Escribe el nombre del botón (por ejemplo <b>register</b>) y te lleva directo."),
+  ]},
+
+{ id:"programas", c:"#0E7C86", title:"Programas", sub:"Instalar Claude Desktop, que ya trae Claude Code dentro.", time:"20 min",
+  lead:"Solo instalas un programa: Claude Desktop. Lleva Claude Code dentro, así que no hace falta escribir órdenes raras. Lo poco que falta se lo pides a Claude y lo instala él.",
+  items:[
+    group("Instalar Claude Desktop"),
+    S("Qué es Claude Desktop", "La aplicación de Claude para el ordenador. Tiene una pestaña llamada <b>Code</b>, que es Claude Code: el Claude que crea archivos de verdad en tu ordenador. Va incluida en el plan Pro."),
+    how(["Entra en <b>claude.ai/download</b>.","Pulsa <b>Download for Windows</b> (descargar para Windows). Si tienes Mac, el botón dice Mac.","Abre el archivo que se ha descargado (lo tienes en la carpeta <b>Descargas</b>) y sigue los pasos. Si Windows pregunta <b>¿Quieres permitir que esta aplicación haga cambios?</b>, pulsa <b>Sí</b>.","Abre Claude y entra con la misma cuenta del plan Pro (<b>Continuar con Google</b>)."]),
+    fig(browser("claude.ai/download", `<div class="pg"><b>Descarga Claude para tu ordenador</b><p class="ptxt">Disponible para Windows y Mac.</p><div style="display:flex;gap:.6em">${btn("Download for Windows",1)}${btn("Download for Mac",0,true)}</div></div>`),
+      "1. Download for Windows. Luego abre el archivo descargado."),
+    group("Abrir la pestaña Code"),
+    how(["Arriba a la izquierda verás <b>Chat</b>, <b>Cowork</b> y <b>Code</b>. Pulsa <b>Code</b>.","Debajo del cuadro donde se escribe, comprueba que pone <b>Local</b> (en tu ordenador).","Al lado, pulsa <b>Open folder...</b> (abrir carpeta) y elige <b>Documentos</b>. En la fase 4 crearás la carpeta de cada web y la abrirás igual."]),
+    fig(app({tab:true, local:2, open:3}), "1. Code. 2. Local, en tu ordenador. 3. Open folder, para elegir la carpeta."),
+    group("Que Claude instale lo que falta"),
+    S("Git y Node.js", "<b>Git</b> guarda cada versión de tu web para poder volver atrás. <b>Node.js</b> es un motor que necesitan las skills de la fase siguiente. No los instalas tú: copia este mensaje y pégalo en Claude.", prompt(`Instala en este ordenador Git y Node.js (versión LTS) con winget.
+Cuando acabe, comprueba que funcionan con git --version y node --version
+y dime el resultado en una frase.`)),
+    S("Darle permiso", "Antes de instalar nada, Claude te pide permiso con un recuadro. Es normal y es bueno: nada pasa sin que digas que sí."),
+    how(["Lee lo que quiere hacer y pulsa <b>Allow</b> (permitir).","Si Windows pregunta <b>¿Quieres permitir que esta aplicación haga cambios?</b>, pulsa <b>Sí</b>.","Cuando Claude diga que ha terminado, <b>cierra Claude del todo y vuelve a abrirlo</b>. Si no, no ve lo que acaba de instalar."]),
+    fig(app({body: ask("Claude quiere ejecutar: winget install Git.Git")}), "1. Allow, para que Claude instale Git."),
+    S("Que no te pregunte por cada archivo", "Debajo del cuadro de texto hay un botón que pone <b>Manual</b>: Claude pregunta antes de cada cambio. Cuando ya te fíes, cámbialo a <b>Accept edits</b> (aceptar cambios): crea y cambia archivos sin preguntar, pero sigue pidiendo permiso para instalar cosas."),
+    fig(app({mode:1, modeTxt:"Accept edits"}), "1. El modo de permisos. Accept edits es el cómodo para crear webs."),
+    note("<b>¿Tienes Mac?</b> Es igual: descarga la versión de Mac y arrástrala a Aplicaciones. Git ya viene con el Mac. Si alguna vez necesitas una terminal, dentro de Claude Desktop pulsa el botón <b>Terminal</b>."),
+  ]},
+
+{ id:"skills", c:"#5B3FD6", title:"Skills", sub:"Los manuales de experto que hacen que Claude diseñe bien.", time:"20 min",
+  lead:"Una skill es un manual que Claude lee para hacer algo como un experto. Se instalan una sola vez y sirven para todas tus webs. Sin ellas, todas las webs salen parecidas.",
+  items:[
+    group("Cómo se instalan"),
+    S("Pídeselas a Claude todas juntas", "Copia este mensaje, pégalo en Claude (pestaña Code) y dale permiso cada vez que lo pida. Tarda unos 10 minutos. Debajo tienes qué hace cada una.", prompt(`Instala estas skills de forma global para Claude Code, sin preguntas
+interactivas (usa -g -y y --agent claude-code). Si una falla, sigue con la
+siguiente y al final dime cuáles se han instalado y cuáles no:
+npx skills add pbakaus/impeccable
+npx skills add Leonxlnx/taste-skill
+npx skills add jakubkrehel/skills
+npx skills add MengTo/Skills
+npx skills add nextlevelbuilder/ui-ux-pro-max-skill
+npx skills add emilkowalski/skills
+npx skills add greensock/gsap-skills
+npx skills add vercel-labs/agent-skills
+npx skills add vercel-labs/skills`)),
+    note("Cuando acabe, cierra Claude del todo y vuelve a abrirlo para que cargue las skills nuevas."),
+    group("Diseño"),
+    S("Impeccable", "La más importante. Encuentra lo que hace que una web parezca hecha con IA y lo arregla.", code("npx skills add pbakaus/impeccable -g")),
+    S("Taste", "Le da buen gusto a Claude, para que no salga una plantilla.", code("npx skills add Leonxlnx/taste-skill -g")),
+    S("Better Typography", "Para que las letras tengan buen tamaño y se lean bien.", code("npx skills add jakubkrehel/skills -g")),
+    S("Awwwards", "Diseño de webs de nivel de premio.", code("npx skills add MengTo/Skills -g")),
+    S("UI UX Pro Max", "Cientos de estilos, colores y consejos para que la web sea fácil de usar.", code("npx skills add nextlevelbuilder/ui-ux-pro-max-skill -g")),
+    group("Movimiento"),
+    S("Skills de Emil Kowalski", "Para que botones y animaciones se sientan suaves. Marca todas las que salgan.", code("npx skills add emilkowalski/skills -g")),
+    S("GSAP", "Para que las cosas aparezcan con movimiento al bajar por la web.", code("npx skills add greensock/gsap-skills -g")),
+    group("Revisión"),
+    S("Web Design Guidelines", "Revisa que la web la pueda usar cualquiera.", code("npx skills add vercel-labs/agent-skills -g")),
+    S("Find Skills", "Para que Claude busque una skill nueva cuando la necesites.", code("npx skills add vercel-labs/skills -g")),
+    group("Plugins y ojos para Claude"),
+    S("Frontend Design y SEO", "Son plugins: paquetes de extras. Escribe cada línea en el cuadro de Claude y pulsa Intro. Si no la reconoce, pulsa el <b>+</b> que hay junto al cuadro, luego <b>Add plugins</b> (añadir plugins), busca <b>frontend-design</b> y <b>claude-seo</b> y pulsa instalar.", code("/plugin install frontend-design@claude-plugins-official\n/plugin marketplace add AgriciDaniel/claude-seo\n/plugin install claude-seo@agricidaniel-claude-seo","Dentro de Claude")),
+    S("Darle ojos a Claude", "Con esto Claude puede abrir un navegador y mirar tu web como la ves tú, en móvil y en ordenador. Pégale esto.", prompt(`Añade el servidor MCP de Playwright (npx @playwright/mcp@latest) a mi
+configuración de usuario de Claude Code, para tenerlo en todos los proyectos.
+Luego dime que cierre y abra Claude para que lo cargue.`)),
+    note("Una vez al mes, pídele a Claude: <b>actualiza todas mis skills</b>. Claude Desktop se actualiza solo."),
+  ]},
+
+{ id:"proyecto", c:"#C2410C", title:"Proyecto", sub:"Una carpeta por web, con fotos y su ficha.", time:"10 min",
+  lead:"Cada web vive en su propia carpeta del ordenador. Dentro va un archivo llamado CLAUDE.md: es la ficha del proyecto, y Claude la lee cada vez que trabaja.",
+  items:[
+    S("Crear la carpeta", "El nombre, en minúsculas, sin espacios ni tildes. Por ejemplo <b>panaderia-lopez</b>."),
+    how(["Abre el <b>Explorador de archivos</b>: el icono de la carpeta amarilla de la barra de abajo, o pulsa <b>Windows + E</b>.","Entra en <b>Documentos</b>.","Pulsa con el botón derecho en un hueco vacío, luego <b>Nuevo</b> y luego <b>Carpeta</b>.","Escribe el nombre y pulsa Intro."]),
+    S("Meter las fotos", "Dentro de esa carpeta, crea otra llamada <b>fotos</b> y arrastra ahí las fotos reales del negocio y su logo."),
+    S("Abrir la carpeta en Claude", "Así Claude sabe en qué web estás trabajando, y solo toca lo de esa carpeta."),
+    how(["Abre Claude Desktop y pulsa <b>Code</b>.","Debajo del cuadro de texto, pulsa el botón de la carpeta (la primera vez pone <b>Open folder...</b>).","Busca <b>Documentos</b>, entra en la carpeta de tu web y pulsa <b>Seleccionar carpeta</b>.","Ya está: todo lo que pidas a partir de ahora pasa dentro de esa carpeta."]),
+    fig(app({open:1, folder:"panaderia-lopez"}), "1. La carpeta de la web, elegida con Open folder."),
+    S("Crear la ficha CLAUDE.md", "Copia el texto, cambia lo que va entre corchetes por los datos de tu negocio, pégalo en Claude y pulsa Intro.", prompt(`Crea un CLAUDE.md para este proyecto con esto:
+- Negocio: [nombre, a qué se dedica, ciudad]
+- Cliente ideal: [quién compra y qué busca]
+- Objetivo de la web: [que llamen, que reserven, que pidan presupuesto]
+- Colores y logo: están en la carpeta fotos
+- Reglas: HTML estático en un solo index.html con CSS y JS dentro, sin frameworks,
+  pensado primero para móvil, fotos en WebP, textos cortos y en castellano de España.
+- Prohibido: degradados morados, emojis, botones en forma de píldora,
+  la misma letra en todo, cuadrícula de fondo y textos de relleno.`)),
+    note("Un <b>prompt</b> es simplemente el mensaje que le escribes a Claude. Puedes escribirle normal, como a una persona."),
+  ]},
+
+{ id:"referencias", c:"#B4235E", title:"Referencias", sub:"Mirar webs buenas antes de diseñar nada.", time:"30 min",
+  lead:"El error número uno es pedir la web a Claude directamente: sale genérica. Antes, busca webs que te gusten y enséñaselas.",
+  items:[
+    S("Buscar 15 webs buenas", "Del mismo tipo de negocio que el tuyo. Las mejores que encuentres, aunque sean de otro país. En la tarjeta <b>Webs de referencia</b>, al final de la guía, tienes dónde buscarlas."),
+    S("Quedarte con las 3 que más te gusten"),
+    S("Copiar sus direcciones", "Entra en cada una, haz clic en la barra de arriba del navegador (donde está la dirección), pulsa <b>Ctrl + C</b> para copiarla y pégala con <b>Ctrl + V</b> en el texto de abajo."),
+    S("Pasárselas a Claude", "Cambia lo que va entre corchetes por las tres direcciones.", prompt(`Abre estas 3 webs con el navegador y saca de cada una: estructura de la portada,
+tipografías, colores, espaciado y qué hace que se vea profesional.
+No copies ninguna. Dime qué composición propones para mi web y por qué.
+[url 1]
+[url 2]
+[url 3]`)),
+    S("Decir sí o no a su propuesta", "Claude te explicará cómo quiere hacer la web. Si no te convence, dile qué no te gusta y pide otra. No le dejes empezar hasta que te guste el plan."),
+  ]},
+
+{ id:"construir", c:"#16794A", title:"Construir", sub:"La web, parte a parte, viéndola en tu navegador.", time:"1 a 2 h",
+  lead:"Primero la portada (lo primero que se ve al entrar). Cuando te guste, la siguiente parte. Nunca la web entera de golpe.",
+  items:[
+    S("Pedir la portada", "Pega esto en Claude.", prompt(`Con el CLAUDE.md y la composición que hemos elegido, construye la portada.
+Usa las skills de impeccable, frontend-design y better-typography.
+Añade animaciones suaves al hacer scroll con GSAP, sin exagerar.
+Cuando acabes, ábrela en el navegador en móvil (390 px) y en ordenador (1440 px)
+y enséñame lo que ves.`)),
+    S("Dejarle trabajar", "Claude te pedirá permiso antes de crear o cambiar archivos. Es normal."),
+    how(["Cuando salga el recuadro de permiso, lee qué quiere hacer y pulsa <b>Allow</b> (permitir).","Si no quieres que pregunte por cada archivo, pon el modo <b>Accept edits</b> debajo del cuadro de texto (lo viste en la fase 2).","Si se va por donde no quieres, pulsa <b>Esc</b> o el botón de parar y explícale qué querías."]),
+    fig(app({folder:"panaderia-lopez", body: ask("Claude quiere crear: index.html")}), "1. Allow, para que cree el archivo."),
+    S("Ver la web", "Escríbele <b>ábreme la web en local</b>. Te dará un enlace tipo <b>localhost:3000</b>: es tu web funcionando solo en tu ordenador, antes de publicarla. Pulsa Ctrl y haz clic en el enlace para abrirla."),
+    S("Pedir cambios, de uno en uno", "\"Haz el titular más pequeño en el móvil\" funciona mejor que una lista de diez cosas."),
+    S("Decir lo que no te gusta con palabras normales", "\"Se ve vacío\", \"parece una plantilla\", \"el botón no se ve\". Claude lo entiende."),
+    group("Las partes que suele tener la web de un negocio"),
+    list(["Portada: qué haces, para quién y un botón para contactar.","Servicios, con fotos reales.","Opiniones reales de clientes, de Google.","Cómo trabajas, paso a paso.","Dónde estás, horario y contacto.","Pie de página con los datos legales."]),
+  ]},
+
+{ id:"repaso", c:"#C2264B", title:"Repaso", sub:"Que no parezca hecha con IA y no se rompa en el móvil.", time:"30 min",
+  lead:"Antes de enseñarla, Claude la revisa. Tú solo pegas estas órdenes una detrás de otra y esperas a que acabe cada una.",
+  items:[
+    S("Pasar Impeccable", "Pega cada línea dentro de Claude, una a una, y espera a que termine antes de la siguiente.", code("/impeccable audit\n/impeccable critique\n/impeccable polish","Dentro de Claude")),
+    S("Intentar romperla", "Que pruebe las situaciones raras.", prompt(`Revisa la web con la skill web-design-guidelines y con break-ui.
+Prueba textos muy largos, móvil pequeño (360 px), sin imágenes y con teclado.
+Arregla lo que falle.`)),
+    group("Mírala tú en tu propio móvil"),
+    S("El titular se lee entero sin hacer zoom"),
+    S("El botón principal se ve sin bajar"),
+    S("Ninguna foto ocupa casi toda la pantalla"),
+    S("Al pulsar el teléfono, llama"),
+    S("Nada se sale por los lados al mover el dedo"),
+    note("Para verla en el móvil antes de publicarla, pídele a Claude: <b>dame un enlace para ver la web en mi móvil</b>."),
+  ]},
+
+{ id:"seo", c:"#1A7F9C", title:"SEO y velocidad", sub:"Que salga en Google y cargue rapidísimo.", time:"30 min",
+  lead:"SEO es todo lo que hace que tu web salga en Google cuando alguien busca lo que vendes. Claude lo prepara todo con un solo mensaje. Aquí tienes cada pieza, qué es y para qué sirve, para que entiendas lo que hace.",
+  items:[
+    group("Así te ve la gente en Google"),
+    fig(browser("google.com", `<div class="gq"><div class="inp">panadería masa madre sabadell</div></div>
+      <div class="gr"><small class="gu">panaderialopez.com</small>
+      <div class="gt tg">Panadería López en Sabadell, pan de masa madre${mk(1)}</div>
+      <div class="gd tg">Pan de masa madre hecho cada mañana en el barrio. Encarga por WhatsApp y recógelo caliente a partir de las 7.${mk(2)}</div>
+      <div class="gx tg"><span class="gs">4,8 ★★★★★</span><span>126 opiniones</span><span>Abierto hasta las 20:00</span>${mk(3)}</div></div>`),
+      "1. El título. 2. La descripción. 3. Estrellas y horario, que salen de los datos estructurados."),
+    group("Cada pieza, qué es y para qué sirve"),
+    S("1. El título de cada página", "<b>Qué es:</b> la línea azul grande que sale en Google y el nombre que se ve en la pestaña del navegador.<br><b>Para qué sirve:</b> es lo primero que lee la gente y decide si entra o no. Si pone lo que busca y dónde, entra.<br><b>Ejemplo:</b> Panadería López en Sabadell, pan de masa madre. Menos de 60 letras, o Google lo corta con puntos suspensivos."),
+    S("2. La descripción", "<b>Qué es:</b> las dos líneas grises que salen debajo del título.<br><b>Para qué sirve:</b> convencer de hacer clic. Es como el escaparate: di qué ofreces y por qué tú.<br><b>Ejemplo:</b> Pan de masa madre hecho cada mañana. Encarga por WhatsApp y recógelo caliente. Unas 150 letras."),
+    S("3. Los datos estructurados", "<b>Qué es:</b> una ficha escondida dentro de la web. La gente no la ve, pero Google sí. Lleva el nombre del negocio, la dirección, el teléfono y el horario. Su nombre técnico es <b>LocalBusiness</b>.<br><b>Para qué sirve:</b> que Google entienda que eres un negocio de verdad, de qué ciudad, y pueda enseñar tu horario o tus estrellas junto al resultado.<br><b>Ojo:</b> tienen que ser iguales que en tu ficha de Google Maps, letra por letra. Si en una pone C/ Mayor y en la otra Calle Mayor, Google duda."),
+    S("4. El sitemap", "<b>Qué es:</b> un archivo llamado <b>sitemap.xml</b> con la lista de todas las páginas de tu web.<br><b>Para qué sirve:</b> que Google las encuentre todas sin dejarse ninguna. Es como darle el índice de un libro. Se lo entregas a Google en la fase 11."),
+    S("5. El robots.txt", "<b>Qué es:</b> un archivo con las normas de entrada para los robots, los programas de Google y de las IA que leen las webs.<br><b>Para qué sirve:</b> decirles qué pueden leer y qué no. Tiene que dejar pasar a Google y a las IA. Si está mal hecho, tu web no sale en ningún sitio."),
+    S("6. Las fotos ligeras y con descripción", "<b>Qué es:</b> las fotos en formato <b>WebP</b>, que pesa mucho menos que JPG o PNG, y con un texto escondido que describe cada foto (se llama <b>texto alternativo</b>).<br><b>Para qué sirve:</b> que la web cargue rápido, sobre todo en el móvil, y que Google sepa qué hay en cada foto, porque Google no ve imágenes, lee texto. Las personas ciegas también lo escuchan con su lector de pantalla.<br><b>Ejemplo:</b> Barra de pan de masa madre recién salida del horno."),
+    S("7. Un titular por página", "<b>Qué es:</b> la frase más grande de cada página. Su nombre técnico es <b>H1</b>.<br><b>Para qué sirve:</b> le dice a Google de qué va esa página. Tiene que haber uno solo y decir lo que haces, no una frase bonita sin contenido."),
+    group("Que Claude lo haga todo"),
+    S("Pégale esto a Claude", "Hace las siete piezas de una vez.", prompt(`Prepara la web para Google:
+- Un título de menos de 60 letras y una descripción de unas 150 en cada página.
+- Un solo titular H1 por página que diga lo que hace el negocio.
+- Datos estructurados LocalBusiness con nombre, dirección, teléfono y horario
+  iguales a los de la ficha de Google del negocio.
+- Un sitemap.xml y un robots.txt que deje entrar a Google y a las IA.
+- Todas las fotos en WebP, con su ancho, su alto y un texto que las describa.
+Cuando acabes, explícame en una lista qué has puesto en cada cosa.`)),
+    group("Comprobar que está bien"),
+    S("Auditoría SEO completa", "<b>Qué es:</b> un repaso completo que hace Claude, como la ITV de un coche. Mira las piezas de arriba y muchas más, te da una nota y una lista de arreglos.<br><b>Para qué sirve:</b> encontrar lo que se ha escapado. Hazla cuando la web ya esté publicada (fase 11). Pega esto en Claude con tu dirección.", code("/seo audit https://tuweb.com","Dentro de Claude")),
+    S("Medir la velocidad con PageSpeed", "<b>Qué es:</b> la herramienta gratis de Google que puntúa tu web de 0 a 100.<br><b>Para qué sirve:</b> Google enseña antes las webs rápidas, y mucha gente se va si una web tarda en cargar."),
+    how(["Entra en <b>pagespeed.web.dev</b>.","Pega la dirección de tu web en la caja.","Pulsa <b>Analizar</b> y espera un minuto.","Mira las cuatro notas en <b>Móvil</b> y luego en <b>Ordenador</b>. Todas deberían ser 90 o más. La de móvil es la que más cuenta: Google mira sobre todo la versión de móvil."]),
+    fig(browser("pagespeed.web.dev", `<div class="pg"><b>PageSpeed Insights</b><div class="r tg"><div class="inp">https://panaderialopez.com</div>${btn("Analizar",2)}${mk(1)}</div></div>`),
+      "1. Pega la dirección de la web. 2. Analizar."),
+    S("Qué significa cada una de las cuatro notas"),
+    fig(browser("pagespeed.web.dev", `<div class="notas">
+      <div><span class="nn">98</span><b>Rendimiento</b><small>Lo rápido que carga</small></div>
+      <div><span class="nn">100</span><b>Accesibilidad</b><small>Que la pueda usar cualquiera</small></div>
+      <div><span class="nn">100</span><b>Prácticas recomendadas</b><small>Bien hecha y segura</small></div>
+      <div><span class="nn">100</span><b>SEO</b><small>Que Google la lea bien</small></div></div>`),
+      "Las cuatro notas. En verde, de 90 a 100, está bien."),
+    { t:"html", html:[
+      dic("Rendimiento","Lo rápido que carga la web y aparece todo en la pantalla. Lo que más la baja: fotos que pesan mucho y vídeos."),
+      dic("Accesibilidad","Que la pueda usar cualquiera, también quien ve mal, quien usa lector de pantalla o quien navega solo con el teclado. Por ejemplo, letras con buen contraste y botones con nombre."),
+      dic("Prácticas recomendadas","Que la web esté hecha con buenas costumbres: con candado (HTTPS), sin errores escondidos y sin piezas viejas o peligrosas."),
+      dic("SEO","Que Google pueda leerla bien: que tenga título, descripción, enlaces que funcionan y que se vea bien en el móvil."),
+    ].join("") },
+    note("Si alguna nota sale por debajo de 90, copia la dirección de la página de resultados y pásasela a Claude: <b>arregla lo que dice este informe</b>."),
+  ]},
+
+{ id:"seguridad", c:"#374A6B", title:"Seguridad y legal", sub:"Protección invisible y páginas legales en regla.", time:"20 min",
+  lead:"Esto no se ve, pero si falta, la web es más fácil de atacar o puede tener problemas legales.",
+  items:[
+    S("Cabeceras de seguridad", "Son unas instrucciones invisibles que le dicen al navegador cómo proteger la web. Pega esto.", prompt(`Añade un archivo _headers para Cloudflare Pages con cabeceras de seguridad:
+Content-Security-Policy, Strict-Transport-Security, X-Frame-Options,
+X-Content-Type-Options, Referrer-Policy y Permissions-Policy.
+Luego abre la web y comprueba que no se ha roto nada (las cabeceras pueden
+bloquear fuentes, mapas o formularios sin avisar).`)),
+    S("Comprobar la nota de seguridad", "Cuando esté publicada. Tiene que salir una A o una A+."),
+    how(["Entra en <b>securityheaders.com</b>.","Pega la dirección de tu web en la caja.","Pulsa <b>Scan</b> y mira la letra grande que sale."]),
+    fig(browser("securityheaders.com", `<div class="pg"><b>Security Headers</b><div class="r tg"><div class="inp">https://panaderialopez.com</div>${btn("Scan",2)}${mk(1)}</div><div class="grade">A+</div></div>`),
+      "1. Pega la dirección. 2. Scan. La nota buena es A o A+."),
+    S("Páginas legales", "Toda web de un negocio en España necesita aviso legal, privacidad y cookies.", prompt(`Crea las páginas de aviso legal, política de privacidad y política de cookies
+con estos datos: [nombre del titular o empresa, NIF, dirección, correo].
+Enlázalas en el pie de todas las páginas.`)),
+    S("Aviso de cookies, solo si hace falta", "Si no usas herramientas de terceros que espían visitas (Google Analytics, el píxel de Facebook), no hace falta el cartel de cookies."),
+    S("Formulario de contacto sin claves a la vista", "Usa <b>Web3Forms</b> o <b>Formspree</b>, que son gratis. Nunca pongas una contraseña dentro de la web: cualquiera puede verla."),
+  ]},
+
+{ id:"cloudflare", c:"#E8590C", title:"Cloudflare y Claude", sub:"Para que Claude publique solo, la web esté protegida y las IA te recomienden.", time:"40 min",
+  lead:"Se hace una sola vez. Después, le dices a Claude \"publícala\" y la sube solo. Cloudflare tiene los menús en inglés: te decimos qué significa cada botón.",
+  items:[
+    group("Parte 1. Tu dominio dentro de Cloudflare"),
+    S("Si compraste el dominio en Cloudflare", "No tienes que hacer nada: ya está dentro. Salta al siguiente paso."),
+    S("Si lo compraste en otro sitio", "Hay que mudarlo a Cloudflare. Tarda unas horas en hacer efecto."),
+    how(["En Cloudflare, pulsa <b>Onboard a domain</b> (añadir un dominio).","Escribe tu dominio y elige el plan <b>Free</b> (gratis).","Cloudflare te da dos nombres que acaban en <b>ns.cloudflare.com</b>. Cópialos.","Entra donde compraste el dominio, busca <b>DNS</b> o <b>Nameservers</b> y cambia los que hay por esos dos."]),
+    group("Parte 2. Que Claude pueda publicar por ti"),
+    S("Conectar el ordenador con tu cuenta", "Pégale esto a Claude.", prompt("Ejecuta npx wrangler login para conectar Cloudflare con este ordenador.")),
+    how(["Se abre el navegador con tu cuenta de Cloudflare.","Pulsa <b>Allow</b> (permitir).","Vuelve a Claude: te dirá que ya estás conectado."]),
+    fig(browser("dash.cloudflare.com", `<div class="pg"><b>Allow Wrangler to make changes to your Cloudflare account?</b><div class="r" style="border:0;padding:0;justify-content:flex-start;gap:.6em">${btn("Allow",1)}${btn("Cancel",0,true)}</div></div>`),
+      "1. Allow, para que Claude pueda publicar en tu cuenta."),
+    S("Crear una llave para Claude (token)", "Un token es una llave que deja a Claude publicar en tu cuenta, y solo eso. Es como dar una llave de un cuarto y no de toda la casa."),
+    how(["Arriba a la derecha, pulsa el icono de tu perfil y luego <b>My Profile</b> (mi perfil).","A la izquierda, pulsa <b>API Tokens</b>.","Pulsa <b>Create Token</b> (crear llave).","Baja del todo y, en <b>Create Custom Token</b>, pulsa <b>Get started</b>."]),
+    fig(cf({crumb:"My Profile", side:["Preferences","Authentication","API Tokens","Sessions"], on:2, title:"API Tokens",
+      body:`<p class="ptxt">Gestiona las llaves para usar Cloudflare desde fuera.</p><div style="display:flex">${btn("Create Token",2)}</div>`}),
+      "1. API Tokens. 2. Create Token."),
+    S("Darle a la llave los permisos justos", "Rellena la pantalla como en la imagen."),
+    how(["En <b>Token name</b> escribe un nombre, por ejemplo <b>Claude publica webs</b>.","En <b>Permissions</b> (permisos) añade tres filas con <b>+ Add more</b>: <b>Account, Cloudflare Pages, Edit</b>. <b>Account, Workers Scripts, Edit</b>. <b>Zone, DNS, Edit</b>.","En <b>Zone Resources</b> elige <b>Specific zone</b> y tu dominio.","Pulsa <b>Continue to summary</b> y luego <b>Create Token</b>.","Sale la llave una sola vez. Cópiala con el botón <b>Copy</b> y no cierres la página todavía."]),
+    fig(browser("dash.cloudflare.com/profile/api-tokens", `<div class="pg"><b>Create Custom Token</b>
+      <div class="perm"><span>Account</span><span>Cloudflare Pages</span><span>Edit</span></div>
+      <div class="perm"><span>Account</span><span>Workers Scripts</span><span>Edit</span></div>
+      <div class="perm"><span>Zone</span><span>DNS</span><span>Edit</span></div>
+      <div class="perm tg"><span>Include</span><span>Specific zone</span><span>panaderialopez.com</span>${mk(1)}</div>
+      <div style="display:flex">${btn("Continue to summary",2)}</div></div>`),
+      "Tres permisos. 1. Solo tu dominio. 2. Continue to summary."),
+    S("Copiar tu Account ID", "Es el número de tu cuenta. No es secreto, pero Claude lo necesita."),
+    how(["Vuelve a la portada de Cloudflare y entra en tu dominio.","En la portada del dominio (<b>Overview</b>), baja por la columna de la derecha hasta el apartado <b>API</b>.","Al lado de <b>Account ID</b>, pulsa <b>Click to copy</b>."]),
+    fig(cf({side:ZONA, on:0, title:"panaderialopez.com", body:`<div class="r"><div><b>API</b><small>Zone ID: 7c1e...a92</small></div></div><div class="r tg"><div><b>Account ID</b><small>4f9e...2b7</small></div>${btn("Click to copy",0,true)}${mk(2)}</div>`}),
+      "1. Overview, la portada del dominio. 2. Account ID, Click to copy."),
+    S("Guardar la llave en un archivo secreto", "La llave nunca se pega en el chat de Claude ni dentro de la web. Va en un archivo aparte, en tu ordenador."),
+    how(["Pulsa a la vez las teclas <b>Windows + R</b>. Se abre una cajita llamada <b>Ejecutar</b>.","Copia la línea de abajo, pégala en esa cajita y pulsa <b>Aceptar</b>. Se abre el Bloc de notas.","Te pregunta si quieres crear el archivo. Pulsa <b>Sí</b>.","Pega las dos líneas de abajo y cambia lo de después del <b>=</b> por tu llave y tu Account ID.","Guarda con <b>Ctrl + G</b> y cierra el Bloc de notas."]),
+    { t:"html", html: code("notepad %USERPROFILE%\\.env.cloudflare", "En la cajita Ejecutar") + code("CLOUDFLARE_API_TOKEN=pega_aqui_tu_llave\nCLOUDFLARE_ACCOUNT_ID=pega_aqui_tu_account_id", "Dentro del Bloc de notas") },
+    S("Decirle a Claude dónde está la llave", "Pega esto en Claude una sola vez. A partir de ahí lo recordará en todas tus webs.", prompt(`Añade esto a mi CLAUDE.md global (~/.claude/CLAUDE.md):
+Para publicar en Cloudflare, lee CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID
+de ~/.env.cloudflare y úsalos con wrangler. Nunca escribas el token en el
+código, en un commit ni en el chat.`)),
+    S("Plugin oficial de Cloudflare", "Para que Claude pueda mirar y configurar tu Cloudflare cuando se lo pidas. Escribe cada línea en Claude. Si no la reconoce, pulsa <b>+</b>, <b>Add plugins</b> y busca <b>cloudflare</b>.", code("/plugin marketplace add cloudflare/skills\n/plugin install cloudflare@cloudflare","Dentro de Claude")),
+    group("Parte 3. Proteger la web"),
+    note("Todo esto se hace dentro de tu dominio: en la portada de Cloudflare, pulsa el nombre de tu dominio. A la izquierda aparece su menú."),
+    S("Cifrado completo (SSL Full strict)", "El SSL es el candado que sale al lado de la dirección. Con esto, todo lo que viaja entre la web y el visitante va cifrado."),
+    how(["En el menú de la izquierda, pulsa <b>SSL/TLS</b>.","Pulsa <b>Overview</b>.","Elige <b>Full (strict)</b> (completo y estricto)."]),
+    fig(cf({side:ZONA, on:2, title:"SSL/TLS encryption", body:`<div class="r"><div><b>Flexible</b></div></div><div class="r"><div><b>Full</b></div></div>${row("Full (strict)","El más seguro", sw(true), 2)}`}),
+      "1. SSL/TLS. 2. Full (strict)."),
+    S("Siempre con candado (Always Use HTTPS)", "Si alguien entra sin candado, Cloudflare le lleva a la versión con candado."),
+    how(["En <b>SSL/TLS</b>, pulsa <b>Edge Certificates</b>.","Activa el interruptor <b>Always Use HTTPS</b> (usar siempre HTTPS).","En la misma pantalla, en <b>Minimum TLS Version</b>, elige <b>TLS 1.2</b>."]),
+    fig(cf({side:["Overview","Edge Certificates","Origin Server","Client Certificates"], on:1, crumb:"SSL/TLS", title:"Edge Certificates", body:`${row("Always Use HTTPS","Lleva todo a la versión con candado", sw(true), 2)}${row("Minimum TLS Version","TLS 1.2", "")}`}),
+      "1. Edge Certificates. 2. Always Use HTTPS, activado."),
+    S("Frenar a los robots malos (Bot Fight Mode)", "Hay programas que entran en las webs a hacer daño o a copiar. Esto los frena. Google sigue entrando sin problema."),
+    how(["En el menú de la izquierda, pulsa <b>Security</b> y luego <b>Settings</b>.","Arriba, en el filtro, elige <b>Bot traffic</b> (tráfico de robots).","Activa <b>Bot fight mode</b>."]),
+    fig(cf({side:ZONA, on:3, title:"Security settings", body:`<div class="r"><div><b>Filtro: Bot traffic</b></div></div>${row("Bot fight mode","Frena a los robots dañinos", sw(true), 2)}${row("Block AI bots","Do not block", "")}`}),
+      "1. Security, Settings. 2. Bot fight mode, activado. Block AI bots debe quedar en Do not block."),
+    group("Parte 4. Que ChatGPT, Claude y Perplexity te recomienden"),
+    S("Dejar entrar a los robots de las IA", "Las IA solo recomiendan lo que pueden leer. En muchos dominios nuevos, Cloudflare les cierra la puerta sin avisar."),
+    how(["En la pantalla anterior (<b>Security</b>, <b>Settings</b>, <b>Bot traffic</b>), si ves <b>Block AI bots</b>, elige <b>Do not block</b> (no bloquear).","En el menú de la izquierda, pulsa <b>AI Crawl Control</b>.","En la pestaña <b>Crawlers</b>, pon <b>Allow</b> (permitir) en GPTBot, ClaudeBot y PerplexityBot.","En la pestaña <b>Robots.txt</b>, apaga <b>Managed robots.txt</b> si está encendido. Si no, Cloudflare les escribe un \"prohibido pasar\"."]),
+    fig(cf({side:ZONA, on:7, title:"AI Crawl Control", body:`<div class="tabs"><span class="on">Crawlers</span><span>Metrics</span><span>Robots.txt</span></div>${row("GPTBot","ChatGPT", btn("Allow",0,true), 2)}${row("ClaudeBot","Claude", btn("Allow",0,true))}${row("PerplexityBot","Perplexity", btn("Allow",0,true))}`}),
+      "1. AI Crawl Control. 2. Allow en cada robot de IA."),
+    S("Avisar a los buscadores de cada cambio (Crawler Hints)", "Cada vez que cambias algo en la web, Cloudflare avisa a los buscadores para que lo vean antes."),
+    how(["En el menú de la izquierda, pulsa <b>Caching</b> y luego <b>Configuration</b>.","Baja hasta <b>Crawler Hints</b> y actívalo."]),
+    fig(cf({side:ZONA, on:5, title:"Caching configuration", body:`${row("Browser Cache TTL","Respect Existing Headers", "")}${row("Crawler Hints","Avisa a los buscadores de los cambios", sw(true), 2)}`}),
+      "1. Caching, Configuration. 2. Crawler Hints, activado."),
+    S("Dejar la web lista para las IA", "Pega esto en Claude.", prompt(`Crea un llms.txt en la raíz con quién es el negocio, qué hace, dónde está
+y sus páginas principales. Revisa que el robots.txt deja entrar a GPTBot,
+ClaudeBot, PerplexityBot y Google-Extended, y que cada página tiene sus datos
+estructurados. Luego pasa /seo geo con la dirección de la web.`)),
+    S("Darte de alta en Bing", "ChatGPT y Copilot buscan en Bing, no en Google. Hazlo después de la fase 11, cuando ya estés en Google Search Console."),
+    how(["Entra en <b>bing.com/webmasters</b> y entra con tu cuenta de Google.","Elige <b>Importar desde Google Search Console</b>: copia tu web de Google sin tener que hacer nada más.","Pulsa <b>Importar</b>."]),
+    fig(browser("bing.com/webmasters", `<div class="pg"><b>Añade tu sitio</b><div class="two"><div class="r tg"><div><b>Importar desde Google Search Console</b><small>Lo más rápido</small></div>${btn("Importar",0)}${mk(1)}</div><div class="r"><div><b>Añadir manualmente</b></div></div></div></div>`),
+      "1. Importar desde Google Search Console."),
+    S("Comprobar que las IA pueden entrar", "Pega esto en Claude cuando la web ya esté publicada.", prompt(`Comprueba con curl que mi web responde 200 a los user agents de GPTBot,
+ClaudeBot y PerplexityBot, y que el robots.txt servido no los bloquea.
+Si alguno da 403, dime qué ajuste de Cloudflare lo está bloqueando.`)),
+    note("Si Claude te dice que algún robot recibe un <b>403</b> (prohibido), casi siempre es Bot fight mode o Block AI bots. Pídele a Claude que te diga cuál y cámbialo."),
+  ]},
+
+{ id:"publicar", c:"#1971C2", title:"Publicar", sub:"La web en internet, con tu dominio y guardada en GitHub.", time:"20 min",
+  lead:"Todo lo que hay en la carpeta se publica. Antes de nada, pídele a Claude: \"quita de la carpeta pruebas, copias y cualquier archivo con claves\".",
+  items:[
+    S("Publicar", "Pídeselo a Claude con una palabra: <b>publícala</b>. Él sube la carpeta a Cloudflare."),
+    note("La primera vez puede preguntarte qué nombre ponerle al proyecto. Usa el de la carpeta, por ejemplo <b>panaderia-lopez</b>."),
+    S("Abrirla en el móvil", "Al terminar te da una dirección que acaba en <b>.pages.dev</b>. Ábrela en tu móvil: ya está en internet."),
+    S("Ponerle tu dominio", "Para que se abra con <b>tunegocio.com</b> y no con la dirección rara."),
+    how(["En Cloudflare, en el menú de la izquierda, pulsa <b>Workers & Pages</b>.","Pulsa el nombre de tu proyecto.","Pulsa la pestaña <b>Custom domains</b> (dominios propios).","Pulsa <b>Set up a domain</b>, escribe tu dominio y pulsa <b>Continue</b> y luego <b>Activate domain</b>.","En unos minutos, tu dominio abre la web. Lo demás lo configura Cloudflare solo."]),
+    fig(cf({side:["Account home","Domain Registration","Workers & Pages","Analytics"], on:2, title:"panaderia-lopez", body:`<div class="tabs"><span>Deployments</span><span class="on tg">Custom domains${mk(2)}</span><span>Settings</span></div><div style="display:flex;margin-top:.8em">${btn("Set up a domain",3)}</div>`}),
+      "1. Workers & Pages y tu proyecto. 2. Custom domains. 3. Set up a domain."),
+    S("Darte de alta en Google", "Con Google Search Console le dices a Google que tu web existe."),
+    how(["Entra en <b>search.google.com/search-console</b> con tu cuenta de Google.","Pulsa <b>Añadir propiedad</b> y elige la caja de la izquierda, <b>Dominio</b>.","Escribe tu dominio sin www y pulsa <b>Continuar</b>.","Si te ofrece verificarlo con Cloudflare, acepta: lo hace solo. Si no, pídele a Claude: \"añade en Cloudflare el registro TXT que me da Google\".","Dentro, en el menú de la izquierda, pulsa <b>Sitemaps</b>, escribe <b>sitemap.xml</b> y pulsa <b>Enviar</b>."]),
+    fig(browser("search.google.com/search-console", `<div class="pg"><b>Selecciona un tipo de propiedad</b><div class="two"><div class="r tg"><div><b>Dominio</b><small>panaderialopez.com</small></div>${btn("Continuar",2)}${mk(1)}</div><div class="r"><div><b>Prefijo de la URL</b></div></div></div></div>`),
+      "1. La caja Dominio, con tu dominio. 2. Continuar."),
+    S("Ponerla en tu ficha de Google", "En la ficha de tu negocio en Google Maps, edita el perfil y pega la dirección de tu web en <b>Sitio web</b>."),
+    S("Guardarla en GitHub", "Así tienes copia de todo. Pégalo en Claude.", prompt(`Crea un repositorio privado en GitHub y sube la web.
+Si necesito instalar algo o iniciar sesión, dime paso a paso qué hago.`)),
+    note("Para cambiar algo más adelante: abre Claude Desktop, pestaña Code, elige la carpeta de la web, pide el cambio, míralo y dile <b>publícala</b>. Si algo se rompe, dile <b>vuelve a la última versión que funcionaba</b>."),
+  ]},
+];
+
+const DIC = { id:"dic", c:"#5C940D", tag:"Para consultar", title:"Diccionario de palabras raras", sub:"Cada palabra técnica de la guía, explicada en una frase.", time:"",
+  lead:"Si te pierdes con una palabra, búscala aquí.",
+  items:[{t:"html", html:[
+    dic("Claude Desktop","La aplicación de Claude para el ordenador. Su pestaña Code es Claude Code."),
+    dic("Terminal","Una ventana donde se dan órdenes al ordenador escribiendo. Con Claude Desktop casi nunca te hará falta: Claude la usa por ti."),
+    dic("Comando u orden","Una línea de texto que hace que pase algo, como instalar un programa. Claude las escribe y las ejecuta por ti."),
+    dic("Claude Code","La versión de Claude que trabaja dentro de tu ordenador y crea archivos de verdad."),
+    dic("Prompt","El mensaje que le escribes a Claude."),
+    dic("Skill","Un manual de experto que Claude lee para hacer algo mejor."),
+    dic("Plugin","Un paquete de extras para Claude. Se instala desde el botón + de Claude, en Add plugins."),
+    dic("Permiso (Allow)","El recuadro donde Claude te pregunta antes de hacer algo. Allow es permitir y Deny es no permitir."),
+    dic("CLAUDE.md","La ficha de cada proyecto. Claude la lee siempre antes de trabajar."),
+    dic("Carpeta del proyecto","La carpeta del ordenador donde vive una web."),
+    dic("Local o localhost","Tu web funcionando solo en tu ordenador, antes de publicarla."),
+    dic("Publicar","Subir la web a internet para que cualquiera la pueda abrir."),
+    dic("Dominio","La dirección de la web, como panaderialopez.com."),
+    dic("DNS y nameservers","La agenda de internet que dice dónde está cada web."),
+    dic("SSL o HTTPS","El candado al lado de la dirección. La web va cifrada."),
+    dic("Token o API token","Una llave para que un programa entre en tu cuenta, solo para lo que tú permitas."),
+    dic("Account ID","El número de tu cuenta de Cloudflare."),
+    dic("Repositorio","La caja fuerte de GitHub donde se guarda cada versión de la web."),
+    dic("Bot o robot","Un programa que visita webs solo. Los de Google y de las IA son buenos."),
+    dic("SEO","Lo que haces para salir en Google."),
+    dic("GEO","Lo que haces para que ChatGPT y otras IA te recomienden."),
+    dic("Sitemap","La lista de páginas de tu web, para que Google las encuentre todas."),
+    dic("WebP","Un formato de foto que pesa poco y carga rápido."),
+  ].join("")}]};
+
+const REFS = { id:"refs", c:"#8A3FA0", tag:"Recursos", title:"Webs de referencia", sub:"Dónde buscar ideas, estilos, letras, colores y fotos.", time:"",
+  lead:"Mira mucho antes de diseñar. Pásale a Claude las que te gusten y pídele su estilo, nunca una copia.",
+  items:[
+    group("Galerías para buscar ideas"),
+    link("Godly", "godly.website", "Las webs con más diseño y movimiento del momento."),
+    link("Awwwards", "awwwards.com", "Las webs premiadas de cada día, filtrables por sector."),
+    link("Land-book", "land-book.com", "Portadas de webs ordenadas por tipo de negocio."),
+    link("Lapa Ninja", "lapa.ninja", "Miles de landings ordenadas por categoría."),
+    link("One Page Love", "onepagelove.com", "Webs de una sola página, ideales para negocios pequeños."),
+    link("Minimal Gallery", "minimal.gallery", "Webs limpias y sobrias, sin adornos."),
+    link("SiteInspire", "siteinspire.com", "Por estilo, tipo de web y sector."),
+    link("Made in Webflow", "webflow.com/made-in-webflow", "Webs reales de estudios y empresas."),
+    link("Framer Gallery", "framer.com/gallery", "Webs modernas con animaciones cuidadas."),
+    group("Webs que marcan el nivel"),
+    link("Stripe", "stripe.com", "Claridad, color y explicaciones visuales."),
+    link("Apple", "apple.com", "Fotos enormes y animación al hacer scroll."),
+    link("Linear", "linear.app", "Precisión en cada detalle y animaciones finas."),
+    link("Vercel", "vercel.com", "Blanco y negro con tipografía fuerte."),
+    link("Raycast", "raycast.com", "El producto como protagonista de la portada."),
+    group("Moodboards e imágenes de estilo"),
+    link("Cosmos", "cosmos.so", "Guarda imágenes y arma tablero de estilo por proyecto."),
+    link("Savee", "savee.com", "Imágenes de diseño seleccionadas, por tema."),
+    link("Dribbble", "dribbble.com", "Diseños de interfaz y detalles visuales."),
+    link("Behance", "behance.net", "Proyectos completos de identidad y web."),
+    link("Mobbin", "mobbin.com", "Pantallas reales de apps, para paneles y formularios."),
+    link("Refero", "refero.design", "Busca por elemento: precios, formularios, menús."),
+    group("Letras, colores y fotos"),
+    link("Fontshare", "fontshare.com", "Tipografías gratis de calidad profesional."),
+    link("Google Fonts", "fonts.google.com", "Tipografías gratis para cualquier web."),
+    link("Coolors", "coolors.co", "Genera y prueba paletas de color."),
+    link("Unsplash", "unsplash.com", "Fotos gratis de alta calidad."),
+    link("Pexels", "pexels.com", "Fotos y vídeos gratis."),
+    group("Cómo usarlas con Claude"),
+    S("Sacar el estilo de una web", "Cambia la dirección y pégalo.", prompt(`Abre [url] con el navegador y saca su sistema de diseño: colores en hex,
+tipografías, tamaños, espaciado, radios y cómo usa las fotos.
+Úsalo como base para mi web, sin copiar textos, fotos ni logos.`)),
+  ]};
+const ERRORES = { id:"errores", c:"#B42318", tag:"Antes de publicar", title:"Los 10 errores que delatan una web hecha con IA", sub:"Si ves uno, díselo a Claude con estas mismas palabras.", time:"",
+  lead:"Repásalos antes de enseñarle la web a nadie.",
+  items:[ list([
+    "La misma letra en todo, sobre todo Inter.",
+    "Degradados morados o azules con brillo de fondo.",
+    "Tres tarjetas iguales con icono, título y texto.",
+    "Emojis o iconos pequeños delante de cada título.",
+    "Botones en forma de píldora con flecha.",
+    "Un rótulo pequeño en mayúsculas encima de cada título.",
+    "Frases vacías como \"soluciones innovadoras\".",
+    "Fotos de banco con gente sonriendo a cámara.",
+    "Testimonios inventados o cifras redondas que nadie se cree.",
+    "Todo centrado y apilado, sección tras sección, con el mismo ritmo.",
+  ]) ]};
+const thumb = (l, t, r, name, top, mid) => `<div class="thumb" style="left:${l}%;top:${t}%;transform:rotate(${r}deg)"><div class="bar"><i></i><i></i><i></i><em>${name}</em></div><div class="in"><div style="height:30px;border-radius:4px;background:${top}"></div><div class="sk" style="height:5px;width:80%"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><div style="height:16px;border-radius:3px;background:${mid}"></div><div class="sk" style="height:16px"></div></div></div></div>`;
+ART.refs = thumb(6,10,-4,"godly","#111317","#e8590c") + thumb(37,6,2,"stripe","#635bff","#e9e7ff") + thumb(68,12,4,"apple","#f5f5f7","#1d1d1f") + thumb(10,52,3,"linear","#5e6ad2","#eceefb") + thumb(41,50,-2,"awwwards","#e8f0d5","#2e8b3e") + thumb(71,54,-4,"vercel","#000","#e5e5e5");
+ART.dic = [["Dominio","La dirección de la web","left:7%;top:14%;transform:rotate(-3deg)"],["Token","Una llave para Claude","left:52%;top:10%;transform:rotate(2deg)"],["SSL","El candado","left:12%;top:54%;transform:rotate(2deg)"],["Prompt","Lo que le escribes","left:54%;top:52%;transform:rotate(-2deg)"]]
+  .map(([t,d,st]) => `<div class="dcard" style="${st}"><b>${t}</b><span>${d}</span></div>`).join("");
+ART.errores = [["Inter, Inter, Inter","left:6%;top:20%;transform:rotate(-4deg)"],["Soluciones innovadoras","left:30%;top:52%;transform:rotate(2deg)"],["Degradado morado","left:54%;top:16%;transform:rotate(3deg)"],["Botón píldora","left:74%;top:50%;transform:rotate(-3deg)"]]
+  .map(([t,s]) => `<div class="bubble" style="${s};text-decoration:line-through;text-decoration-color:#B42318;text-decoration-thickness:2px;font-weight:500">${t}</div>`).join("");
+
+// Estado guardado en el navegador
+const KEY = "guia-webs-claude-v1";
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ state = {}; }
+state.checks = state.checks || {};
+state.done = state.done || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+
+const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+const ALL = [...PHASES, DIC, REFS, ERRORES];
+const byId = id => ALL.find(p => p.id === id);
+const idx = id => PHASES.findIndex(p => p.id === id);
+const keysOf = p => p.items.map((it,i) => it.t === "step" ? p.id + "-" + i : null).filter(Boolean);
+const isDone = p => !!state.done[p.id] || (keysOf(p).length > 0 && keysOf(p).every(k => state.checks[k]));
+
+// Tarjetas
+const grid = document.getElementById("grid");
+grid.innerHTML = ALL.map((p, i) => {
+  const isErr = idx(p.id) < 0;
+  return `<button class="card reveal" type="button" data-id="${p.id}" style="--c:${p.c};transition-delay:${Math.min(i,5)*50}ms">
+    <div class="art" aria-hidden="true"><div class="art-in">${ART[p.id]}</div></div>
+    <div class="info">
+      <div class="meta"><b>${isErr ? p.tag : "Fase " + (i+1)}</b><span>${p.time}</span></div>
+      <span class="h">${esc(p.title)}</span>
+      <p>${esc(p.sub)}</p>
+      ${isErr ? "" : `<div class="state"><span class="dot">${CHECK}</span><span class="st-t">Pendiente</span></div>`}
+    </div></button>`;
+}).join("");
+
+const segs = document.getElementById("segs");
+segs.innerHTML = PHASES.map((p,i) => `<button class="seg" type="button" data-id="${p.id}" style="--c:${p.c}" aria-label="Fase ${i+1}, ${esc(p.title)}"><span>${i+1}</span></button>`).join("");
+
+// Entrada suave de las tarjetas
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px"}) : null;
+grid.querySelectorAll(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in"));
+grid.addEventListener("transitionend", e => { if (e.target.classList.contains("card") && e.propertyName === "opacity") e.target.style.transitionDelay = ""; });
+
+const $ = id => document.getElementById(id);
+let toastTimer;
+function showToast(msg){
+  const t = $("toast"); t.textContent = msg;
+  if (t.showPopover){ try { t.hidePopover(); } catch(e){} t.showPopover(); }
+  requestAnimationFrame(() => t.classList.add("show"));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove("show"); setTimeout(() => { try { if (!t.classList.contains("show")) t.hidePopover(); } catch(e){} }, 300); }, 2200);
+}
+
+function refresh(){
+  let done = 0, nextId = null;
+  PHASES.forEach(p => {
+    const d = isDone(p);
+    if (d) done++; else if (!nextId) nextId = p.id;
+    const card = grid.querySelector(`[data-id="${p.id}"]`);
+    card.classList.toggle("done", d);
+    card.querySelector(".st-t").textContent = d ? "Hecha" : "Pendiente";
+    segs.querySelector(`[data-id="${p.id}"]`).classList.toggle("done", d);
+  });
+  grid.querySelectorAll(".card").forEach(c => c.classList.toggle("next", c.dataset.id === nextId));
+  const total = PHASES.length;
+  $("count").textContent = done + " de " + total;
+  $("meter-msg").textContent = done === total ? "todo hecho" : "fases hechas";
+  $("start").textContent = done === 0 ? "Empezar por la fase 1" : (done === total ? "Repasar desde la fase 1" : "Seguir con la fase " + (idx(nextId)+1));
+  $("start").dataset.target = nextId || PHASES[0].id;
+  const fin = $("finish"); if (fin){ fin.hidden = done !== total; fin.classList.toggle("on", done === total); }
+  return done;
+}
+
+// Ventana de fase
+function openPhase(id){
+  const p = byId(id), i = idx(id), dlg = $("dlg");
+  const isErr = i < 0;
+  let n = 0;
+  const body = p.items.map(it => {
+    if (it.t === "html") return it.html;
+    const key = p.id + "-" + p.items.indexOf(it); n++;
+    const on = state.checks[key] ? " checked" : "";
+    return `<div class="step${on}" data-key="${key}">
+      <button class="box" type="button" role="checkbox" aria-checked="${!!on}" aria-label="${esc(it.title)}">${CHECK}</button>
+      <div class="st"><p>${esc(it.title)}</p>${it.small ? `<small>${it.small}</small>` : ""}${it.extra}</div></div>`;
+  }).join("");
+  const next = PHASES[i+1];
+  dlg.style.setProperty("--c", p.c);
+  dlg.dataset.id = id;
+  dlg.innerHTML = `
+    <div class="dh">
+      <div class="meta"><b>${isErr ? p.tag : "Fase " + (i+1) + " de " + PHASES.length}</b><span>${p.time}</span></div>
+      <h2 id="dlg-t">${esc(p.title)}</h2>
+      ${p.lead ? `<p>${esc(p.lead)}</p>` : ""}
+      <button class="x" type="button" data-close aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="db" tabindex="-1">${body}</div>
+    ${isErr ? "" : `<div class="df"><span>${next ? "Después: " + esc(next.title) : "Es la última fase"}</span><button class="done-btn" type="button"></button></div>`}`;
+  dlg.setAttribute("aria-labelledby", "dlg-t");
+  syncDoneBtn();
+  if (!dlg.open) dlg.showModal();
+  const db = dlg.querySelector(".db"); db.scrollTop = 0; db.focus({preventScroll:true});
+}
+function syncDoneBtn(){
+  const dlg = $("dlg"), btn = dlg.querySelector(".done-btn"); if (!btn) return;
+  const p = byId(dlg.dataset.id), d = isDone(p), next = PHASES[idx(p.id)+1];
+  btn.classList.toggle("undo", d);
+  btn.textContent = d ? "Marcar como pendiente" : (next ? "Fase hecha, abrir la siguiente" : "Fase hecha");
+}
+
+document.addEventListener("click", e => {
+  const dlg = $("dlg");
+  const opener = e.target.closest(".card,.seg");
+  if (opener){ openPhase(opener.dataset.id); return; }
+  if (e.target.closest("[data-close]")){ dlg.close(); return; }
+  if (e.target === dlg){ dlg.close(); return; }
+
+  const box = e.target.closest(".box");
+  if (box){
+    const step = box.closest(".step"), on = !step.classList.contains("checked");
+    step.classList.toggle("checked", on); box.setAttribute("aria-checked", on);
+    state.checks[step.dataset.key] = on;
+    const p = byId(dlg.dataset.id);
+    if (!on) delete state.done[p.id];
+    const wasDone = p && grid.querySelector(`[data-id="${p.id}"]`).classList.contains("done");
+    save(); refresh(); syncDoneBtn();
+    if (!wasDone && isDone(p) && idx(p.id) >= 0) showToast("Fase " + (idx(p.id)+1) + " hecha");
+    return;
+  }
+
+  const doneBtn = e.target.closest(".done-btn");
+  if (doneBtn){
+    const p = byId(dlg.dataset.id), was = isDone(p);
+    keysOf(p).forEach(k => state.checks[k] = !was);
+    dlg.querySelectorAll(".step").forEach(s => { s.classList.toggle("checked", !was); s.querySelector(".box").setAttribute("aria-checked", !was); });
+    if (was) delete state.done[p.id]; else state.done[p.id] = true;
+    save(); const done = refresh(); syncDoneBtn();
+    if (!was){
+      showToast(done === PHASES.length ? "Las " + PHASES.length + " fases hechas" : "Fase " + (idx(p.id)+1) + " hecha");
+      const next = PHASES[idx(p.id)+1];
+      dlg.close();
+      if (next) setTimeout(() => openPhase(next.id), 380);
+      else setTimeout(() => $("finish").scrollIntoView({behavior:"smooth", block:"center"}), 380);
+    }
+    return;
+  }
+
+  const copy = e.target.closest(".copy");
+  if (copy){
+    const txt = copy.closest(".code").querySelector("pre").innerText;
+    const ok = () => { copy.textContent = "Copiado"; copy.classList.add("ok"); setTimeout(() => { copy.textContent = "Copiar"; copy.classList.remove("ok"); }, 1600); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, () => fallback(txt, ok));
+    else fallback(txt, ok);
+  }
+});
+function fallback(txt, ok){
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  $("dlg").appendChild(ta); ta.select();
+  try { document.execCommand("copy"); ok(); } catch(e){}
+  ta.remove();
+}
+
+$("start").addEventListener("click", () => openPhase($("start").dataset.target));
+
+document.addEventListener("DOMContentLoaded", () => {
+  refresh();
+  $("finish").querySelector(".rainbow").innerHTML = PHASES.map(p => `<i style="background:${p.c}"></i>`).join("");
+  $("reset").addEventListener("click", () => {
+    if (!confirm("¿Borrar el progreso y empezar de cero?")) return;
+    state = {checks:{}, done:{}}; save(); refresh();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+});
+refresh();
+})();
+</script>
+
+  <section class="finish" id="finish" hidden>
+    <div class="rainbow"></div>
+    <div class="txt">
+      <h2>Tu primera web está publicada.</h2>
+      <p>A partir de aquí, cada web nueva es repetir de la fase 4 a la 11.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Asesoría de DigitalBiel</span>
+    <button id="reset" type="button">Empezar de cero</button>
+  </footer>
+</div>
+
+<dialog id="dlg"></dialog>
+</body>
+</html>
